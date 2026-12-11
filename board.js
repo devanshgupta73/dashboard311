@@ -1,4 +1,5 @@
 import {readRequests} from "./csv.js";
+<<<<<<< HEAD
 import {fetchDashboardRequests, isApiLive, reverseGeocodeGps} from "./js/api.js";
 import {
   INDORE_ZONE_COORDS,
@@ -71,20 +72,47 @@ function statusBadgeClass(statusNorm) {
   return "badge-unspecified";
 }
 
+=======
+import {byBorough, daily, distinct, meanElapsed, prepare} from "./counts.js";
+import {boroughChart, dayChart} from "./charts.js";
+
+const byId = id => document.getElementById(id);
+const numbers = new Intl.NumberFormat("en-IN");
+const pageSize = 12;
+const borough = byId("borough");
+const problem = byId("problem");
+const upload = byId("upload");
+let requests = [];
+let currentPage = 0;
+let loadVersion = 0;
+let sortField = "createdStamp";
+let sortDirection = -1;
+const sortButtons = [...document.querySelectorAll("[data-sort]")];
+
+>>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
 function compareRows(left, right) {
   const a = left[sortField];
   const b = right[sortField];
   if (a === b) return left.id.localeCompare(right.id);
+<<<<<<< HEAD
   if (a === null || a === undefined || a === "") return 1;
   if (b === null || b === undefined || b === "") return -1;
   const step = typeof a === "number" ? a - b : String(a).localeCompare(String(b));
+=======
+  if (a === null || a === "") return 1;
+  if (b === null || b === "") return -1;
+  const step = typeof a === "number" ? a - b : a.localeCompare(b);
+>>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
   return step * sortDirection;
 }
 
 function updateSortLabels() {
   for (const button of sortButtons) {
     const header = button.closest("th");
+<<<<<<< HEAD
     if (!header) continue;
+=======
+>>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
     if (button.dataset.sort === sortField) {
       header.setAttribute("aria-sort", sortDirection === 1 ? "ascending" : "descending");
     } else {
@@ -96,16 +124,25 @@ function updateSortLabels() {
 for (const button of sortButtons) {
   button.addEventListener("click", () => {
     const field = button.dataset.sort;
+<<<<<<< HEAD
     if (field === sortField) sortDirection *= -1;
     else {
       sortField = field;
       sortDirection = field === "createdStamp" || field === "openAgeDays" ? -1 : 1;
+=======
+    if (field === sortField) {
+      sortDirection *= -1;
+    } else {
+      sortField = field;
+      sortDirection = 1;
+>>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
     }
     updateSortLabels();
     newView();
   });
 }
 
+<<<<<<< HEAD
 function selectOptions(select, values, placeholder, formatFn = v => v) {
   select.replaceChildren(new Option(placeholder, ""));
   for (const value of values) select.add(new Option(formatFn(value), value));
@@ -418,6 +455,41 @@ function requestRow(request) {
   tr.addEventListener("click", () => openDetailsModal(request));
   tr.append(idTd, createdTd, boroTd, catTd, agencyTd, statusTd, ageTd, closedTd, gpsTd);
   return tr;
+=======
+function selectOptions(select, values, placeholder) {
+  select.replaceChildren(new Option(placeholder, ""));
+  for (const value of values) select.add(new Option(value, value));
+}
+
+function hoursText(hours) {
+  return Number.isFinite(hours) ? hours.toFixed(1) + " h" : "Open";
+}
+
+function requestRow(request) {
+  const row = document.createElement("tr");
+  const cells = [
+    request.id, request.created, request.problem, request.borough, request.agency,
+    request.status, hoursText(request.elapsed),
+  ];
+  for (const value of cells) {
+    const cell = document.createElement("td");
+    cell.textContent = value || "—";
+    row.append(cell);
+  }
+  const mapCell = document.createElement("td");
+  if (Number.isFinite(request.lat) && Number.isFinite(request.lng)) {
+    const link = document.createElement("a");
+    link.href = `https://www.google.com/maps?q=${request.lat},${request.lng}`;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = `${request.lat.toFixed(4)}, ${request.lng.toFixed(4)}`;
+    mapCell.append(link);
+  } else {
+    mapCell.textContent = "—";
+  }
+  row.append(mapCell);
+  return row;
+>>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
 }
 
 function showTable(visible) {
@@ -425,6 +497,7 @@ function showTable(visible) {
   currentPage = Math.max(0, Math.min(currentPage, pages - 1));
   const first = currentPage * pageSize;
   const rows = [...visible].sort(compareRows).slice(first, first + pageSize).map(requestRow);
+<<<<<<< HEAD
 
   if (!rows.length) {
     const tr = document.createElement("tr");
@@ -599,6 +672,44 @@ function applyRows(rawRows, title) {
 
 function showFile(text, title) {
   applyRows(readRequests(text), title);
+=======
+  if (!rows.length) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 8;
+    cell.className = "no-data";
+    cell.textContent = "No requests to show.";
+    row.append(cell);
+    rows.push(row);
+  }
+  byId("requests").replaceChildren(...rows);
+  byId("page-label").textContent = visible.length
+    ? (first + 1) + "–" + Math.min(visible.length, first + pageSize) + " of " + numbers.format(visible.length)
+    : "0 requests";
+  byId("prev").disabled = currentPage === 0;
+  byId("next").disabled = currentPage === pages - 1;
+}
+
+function render() {
+  const visible = requests.filter(row => (!borough.value || row.borough === borough.value) &&
+    (!problem.value || row.problem === problem.value));
+  byId("count").textContent = numbers.format(visible.length);
+  byId("elapsed").textContent = hoursText(meanElapsed(visible));
+  boroughChart(byId("borough-chart"), byBorough(visible));
+  dayChart(byId("day-chart"), daily(visible));
+  showTable(visible);
+}
+
+function showFile(text, title) {
+  requests = prepare(readRequests(text));
+
+  currentPage = 0;
+  selectOptions(borough, distinct(requests, "borough"), "All zones / areas");
+  selectOptions(problem, distinct(requests, "problem"), "All problems");
+  byId("source-name").textContent = title;
+  byId("status").textContent = numbers.format(requests.length) + " requests loaded";
+  render();
+>>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
 }
 
 function newView() {
@@ -611,6 +722,7 @@ byId("filters").addEventListener("reset", event => {
   event.preventDefault();
   borough.value = "";
   problem.value = "";
+<<<<<<< HEAD
   if (searchInput) searchInput.value = "";
   if (statusFilter) statusFilter.value = "";
   if (dateFilter) dateFilter.value = "";
@@ -663,6 +775,15 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape" && byId("detail-modal") && !byId("detail-modal").hidden) closeDetailsModal();
 });
 
+=======
+  newView();
+});
+borough.addEventListener("change", newView);
+problem.addEventListener("change", newView);
+byId("prev").addEventListener("click", () => { currentPage--; render(); });
+byId("next").addEventListener("click", () => { currentPage++; render(); });
+
+>>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
 upload.addEventListener("change", async () => {
   const file = upload.files[0];
   if (!file) return;
@@ -676,6 +797,7 @@ upload.addEventListener("change", async () => {
   }
 });
 
+<<<<<<< HEAD
 async function openSample() {
   if (isApiLive()) {
     try {
@@ -695,11 +817,48 @@ async function openSample() {
     if (!response.ok) throw new Error("Could not open the sample CSV.");
     const text = await response.text();
     if (!loadVersion) showFile(text, "Indore 311 · 22 Zones (Extract)");
+=======
+const gpsBtn = byId("gps-btn");
+if (gpsBtn) {
+  gpsBtn.addEventListener("click", () => {
+    if (!navigator.geolocation) {
+      byId("status").textContent = "Browser GPS supported nahi hai.";
+      return;
+    }
+    byId("status").textContent = "Live GPS location fetch ho rahi hai…";
+    navigator.geolocation.getCurrentPosition(
+      async pos => {
+        const {latitude, longitude} = pos.coords;
+        try {
+          const res = await fetch(`/api/gps/reverse?lat=${latitude}&lng=${longitude}`);
+          if (!res.ok) throw new Error("API unavailable");
+          const data = await res.json();
+          byId("status").textContent = `GPS Detected: ${data.area} (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`;
+        } catch {
+          byId("status").textContent = `GPS Coordinates: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+        }
+      },
+      err => {
+        byId("status").textContent = "GPS permission denied: " + err.message;
+      },
+      {enableHighAccuracy: true, timeout: 8000}
+    );
+  });
+}
+
+async function openSample() {
+  try {
+    const response = await fetch("./requests.csv");
+    if (!response.ok) throw new Error("Could not open the sample CSV.");
+    const text = await response.text();
+    if (!loadVersion) showFile(text, "Indore Municipal 311 · Civic Request Sample");
+>>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
   } catch (error) {
     if (!loadVersion) byId("status").textContent = error.message + " Use Open CSV to choose a file.";
   }
 }
 
+<<<<<<< HEAD
 function findNearestIndoreZone(lat, lng) {
   let bestZone = null;
   let bestDist = Infinity;
@@ -765,3 +924,7 @@ if (gpsBtn) {
 
 render();
 openSample();
+=======
+render();
+openSample();
+>>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f

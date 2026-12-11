@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trust &amp; Verification | City 311</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="person3.css">
+  <script type="module" src="person3.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap header-row">
+      <div>
+        <h1>Trust &amp; Verification</h1>
+        <p id="source-name">City 311 · Person 3 module</p>
+      </div>
+      <a class="file-button" href="index.html">Back to dashboard</a>
+    </div>
+  </header>
+
+  <main class="wrap verify-wrap">
+    <section class="verify-intro">
+      <div>
+        <p class="eyebrow">PERSON 3 · TRUST LAYER</p>
+        <h2>Make every complaint more trustworthy.</h2>
+        <p>Upload evidence, check location, flag possible duplicates and review submissions before they enter the operations queue.</p>
+      </div>
+      <div class="demo-note"><strong>Prototype mode</strong><span>Complaints are stored by the Flask API in SQLite. OTP is still simulated for demonstration.</span></div>
+    </section>
+
+    <section class="verify-stats" aria-label="Verification summary">
+      <article><span>Total submitted</span><strong id="stat-total">0</strong></article>
+      <article><span>Needs review</span><strong id="stat-review">0</strong></article>
+      <article><span>Approved / active</span><strong id="stat-approved">0</strong></article>
+      <article><span>Rejected</span><strong id="stat-rejected">0</strong></article>
+    </section>
+
+    <nav class="verify-tabs" aria-label="Verification sections">
+      <button class="tab active" type="button" data-tab="submit">Submit complaint</button>
+      <button class="tab" type="button" data-tab="admin">Admin review <span id="review-badge">0</span></button>
+      <button class="tab" type="button" data-tab="track">Track complaint</button>
+    </nav>
+
+    <section class="tab-panel active" id="panel-submit">
+      <div class="panel-grid">
+        <form class="panel form-panel" id="complaint-form">
+          <div class="section-heading"><div><p class="eyebrow">NEW REPORT</p><h2>Complaint details</h2></div><span class="step-pill">01 / 03</span></div>
+          <div class="form-grid">
+            <label>Full name<input id="reporter" required maxlength="70" placeholder="Enter your name"></label>
+            <label>Email address<input id="email" type="email" required placeholder="name@example.com"></label>
+            <label>Complaint category
+              <select id="category" required>
+                <option value="">Choose a category</option>
+                <option>Garbage / sanitation</option>
+                <option>Water leakage</option>
+                <option>Pothole / road damage</option>
+                <option>Streetlight issue</option>
+                <option>Drainage / sewer</option>
+                <option>Other</option>
+              </select>
+            </label>
+            <div class="full department-box" aria-live="polite">
+              <strong>Suggested government department</strong>
+              <p id="department-name">Choose a category to see the responsible department.</p>
+              <small>Department routing is handled by this project API; no official government system is connected.</small>
+            </div>
+            <label>Area / landmark<input id="area" required maxlength="100" placeholder="e.g. Vijay Nagar, near main square"></label>
+            <div class="full duplicate-alert" id="duplicate-alert" hidden role="status" aria-live="polite"></div>
+            <label class="full">Describe the issue<textarea id="description" required rows="4" maxlength="600" placeholder="Explain what happened and what needs attention..."></textarea></label>
+            <div class="full location-box">
+              <div><strong>Complaint location</strong><p id="location-status">GPS location has not been captured.</p><small id="coords">No coordinates yet</small></div>
+              <button type="button" class="secondary-btn" id="gps-button">Use my GPS location</button>
+            </div>
+            <div class="full upload-box">
+              <strong>Photo evidence</strong> <span class="muted">(JPG, PNG or WEBP · max 4 MB)</span>
+              <div class="photo-actions">
+                <label for="gallery-evidence" id="choose-photo" class="secondary-btn" style="cursor:pointer; display:inline-block;">Choose from gallery</label>
+              </div>
+              <input id="gallery-evidence" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp">
+              <p id="photo-status" class="muted">No photo selected.</p>
+              <img id="photo-preview" alt="Evidence preview" hidden>
+            </div>
+            <div class="full otp-box">
+              <div><strong>Verify your email (demo OTP)</strong><p id="otp-status">Generate a demo code to verify this reporter.</p></div>
+              <button type="button" class="secondary-btn" id="generate-otp">Generate OTP</button>
+              <div class="otp-entry">
+                <input id="otp-input" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" aria-label="Enter OTP">
+                <button type="button" class="secondary-btn" id="verify-otp">Verify</button>
+              </div>
+              <p id="otp-hint" class="otp-hint" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="form-actions">
+            <span class="muted">All fields and verification are required.</span>
+            <button class="primary-btn" type="submit">Submit for review</button>
+          </div>
+          <p id="form-message" class="form-message" role="status"></p>
+        </form>
+
+        <aside class="panel side-panel">
+          <p class="eyebrow">HOW IT WORKS</p><h2>Trust checks</h2>
+          <ol class="trust-list">
+            <li><span>1</span><div><strong>Verify reporter</strong><p>Demo email OTP confirms the user completed the verification step.</p></div></li>
+            <li><span>2</span><div><strong>Capture location</strong><p>Browser GPS records coordinates when permission is granted.</p></div></li>
+            <li><span>3</span><div><strong>Check duplicates</strong><p>Similar category reports within 250 metres are flagged for admin review.</p></div></li>
+            <li><span>4</span><div><strong>Review evidence</strong><p>Admin checks the photo, details and risk flags before approval.</p></div></li>
+          </ol>
+          <div class="warning-note"><strong>Important</strong><p>GPS and photo evidence support review; they do not prove that a complaint is genuine by themselves.</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-admin" hidden>
+      <div class="panel">
+        <div class="section-heading"><div><p class="eyebrow">MODERATION QUEUE</p><h2>Admin verification</h2></div><span class="step-pill">REVIEW</span></div>
+        <p class="muted admin-subtitle">Review evidence and risk flags. Reports are grouped by suggested department for this demo.</p>
+        <label class="department-filter">Department queue
+          <select id="department-filter">
+            <option value="all">All departments</option>
+            <option>Sanitation Department</option>
+            <option>Water Supply &amp; Drainage Department</option>
+            <option>Public Works Department</option>
+            <option>Electrical Department</option>
+            <option>Health Department</option>
+            <option>General Administration</option>
+          </select>
+        </label>
+        <div id="admin-list" class="admin-list"><p class="empty-state">No complaints have been submitted yet.</p></div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-track" hidden>
+      <div class="panel tracking-panel">
+        <p class="eyebrow">PUBLIC STATUS LOOKUP</p><h2>Track a complaint</h2>
+        <p class="muted">Enter the complaint reference shown after submission.</p>
+        <form id="track-form" class="track-form">
+          <input id="track-id" required placeholder="e.g. C311-ABC123" aria-label="Complaint reference">
+          <button class="primary-btn" type="submit">Find complaint</button>
+        </form>
+        <div id="track-result" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <footer class="verify-footer">
+      <a href="index.html">← Return to City 311 Dashboard</a>
+      <span>Prototype data is stored in the local SQLite database.</span>
+    </footer>
+  </main>
+</body>
+</html>

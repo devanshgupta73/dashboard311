@@ -1,6 +1,10 @@
 const hour = 3600000;
 
+<<<<<<< HEAD
 export const INDORE_22_ZONES = [
+=======
+const INDORE_22_ZONES = [
+>>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
   "ZONE 01 · QILA MAIDAN & SADAR BAZAR",
   "ZONE 02 · LALBAGH & RAJMOHALLA",
   "ZONE 03 · NAGAR NIGAM & MG ROAD",
@@ -25,6 +29,7 @@ export const INDORE_22_ZONES = [
   "ZONE 22 · KANADIA ROAD & BENGALI SQUARE",
 ];
 
+<<<<<<< HEAD
 export const INDORE_ZONE_COORDS = {
   "ZONE 01 · QILA MAIDAN & SADAR BAZAR": {lat: 22.7244, lng: 75.8472},
   "ZONE 02 · LALBAGH & RAJMOHALLA": {lat: 22.7076, lng: 75.8435},
@@ -57,6 +62,16 @@ const ZONE_POOLS = {
   MANHATTAN: [0, 1, 2, 11],
   "STATEN ISLAND": [13, 14, 19, 20],
   UNSPECIFIED: [15, 17],
+=======
+// Har borough ko Indore ke 3-4 matching zones ke pool mein map karta hai
+const ZONE_POOLS = {
+  BROOKLYN: [6, 7, 18, 21],       // Vijay Nagar, Mahalaxmi, Palda, Kanadia
+  QUEENS: [3, 4, 9, 10],          // Sangam Nagar, Sukhliya, Palasia, Navlakha
+  BRONX: [5, 8, 12, 16],          // Subhash Nagar, Malwa Mill, Bhawarkua, Sanwer Rd
+  MANHATTAN: [0, 1, 2, 11],       // Qila Maidan, Lalbagh, MG Road, Rajwada
+  "STATEN ISLAND": [13, 14, 19, 20], // Sudama Nagar, Dravid Nagar, Rau, Rajendra Nagar
+  UNSPECIFIED: [15, 17],          // Airport Road, Mangliya Bypass
+>>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
 };
 
 const INDIAN_AGENCIES = {
@@ -66,11 +81,14 @@ const INDIAN_AGENCIES = {
   HPD: "Housing & Urban Dev",
   DEP: "Water Supply & Drainage",
   DOB: "Building Permission Cell",
+<<<<<<< HEAD
   DPR: "Parks & Forestry",
   DOHMH: "Health Department",
   DHS: "Social Welfare & Shelter",
   TLC: "Transport Licensing",
   DCWP: "Consumer Affairs",
+=======
+>>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
 };
 
 function stableHash(text) {
@@ -104,18 +122,27 @@ function clock(year, month, day, hours, minutes, seconds) {
   return value.getTime();
 }
 
+<<<<<<< HEAD
 function timestamp(text) {
+=======
+function timestamp(text, createdColumn = false) {
+>>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
   const iso = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?$/.exec(text);
   if (iso) return clock(...iso.slice(1).map(part => Number(part || 0)));
 
   const parts = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([AP]M))?)?$/i.exec(text);
   if (!parts) return null;
+<<<<<<< HEAD
   const [, month, day, year, h, m, s, period] = parts;
+=======
+  const [, first, second, year, h, m, s, period] = parts;
+>>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
   let hours = Number(h || 0);
   if (period) {
     if (hours < 1 || hours > 12) return null;
     hours = hours % 12 + (period.toUpperCase() === "PM" ? 12 : 0);
   }
+<<<<<<< HEAD
   return clock(Number(year), Number(month), Number(day), hours, Number(m || 0), Number(s || 0));
 }
 
@@ -197,6 +224,25 @@ export function prepare(rows) {
     row.openAgeDays = row.openAgeHours !== null ? row.openAgeHours / 24 : null;
   }
   return prepared;
+=======
+  const [month, day] = createdColumn ? [second, first] : [first, second];
+  return clock(Number(year), Number(month), Number(day), hours, Number(m || 0), Number(s || 0));
+}
+
+export function prepare(rows) {
+  return rows.map(row => {
+    const start = timestamp(row.created);
+    const end = timestamp(row.closed);
+    return {
+      ...row,
+      borough: mapToIndianZone(row),
+      agency: mapToIndianAgency(row.agency),
+      createdStamp: timestamp(row.created),
+      day: start === null ? "" : new Date(start).toISOString().slice(0, 10),
+      elapsed: end === null ? null : (end - timestamp(row.created)) / hour,
+    };
+  });
+>>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
 }
 
 export function distinct(rows, field) {
@@ -221,6 +267,7 @@ export function byBorough(rows) {
   return countBy(rows, "borough").sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
 
+<<<<<<< HEAD
 export function byProblem(rows) {
   return countBy(rows, "problem").sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
@@ -233,10 +280,13 @@ export function byStatus(rows) {
   return countBy(rows, "status").sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
 
+=======
+>>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
 export function meanElapsed(rows) {
   const times = rows.map(row => row.elapsed).filter(Number.isFinite);
   if (!times.length) return null;
   return times.reduce((sum, time) => sum + time, 0) / times.length;
+<<<<<<< HEAD
 }
 
 export function agingQueue(rows) {
@@ -537,3 +587,6 @@ export function buildPriorityInsights(rows) {
 
   return insights.slice(0, 4);
 }
+=======
+}
+>>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
