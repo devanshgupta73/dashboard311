@@ -61,10 +61,20 @@ function renderTimeline(record) {
   return ul;
 }
 
-function renderRecord(record) {
+function renderRecord(record, source = "demo") {
   if (!record) {
-    resultPanel.innerHTML =
-      "<div class=\"notice-banner is-warning\"><div><strong>Demo Record Not Found:</strong> No demo complaint matched that ID. Try one of the sample IDs above (e.g., <span class=\"mono\">DEMO-311-1042</span>).</div></div>";
+    resultPanel.replaceChildren();
+    const banner = document.createElement("div");
+    banner.className = "notice-banner is-warning";
+    const textWrap = document.createElement("div");
+    const strong = document.createElement("strong");
+    strong.textContent = "Complaint Not Found: ";
+    const code = document.createElement("span");
+    code.className = "mono";
+    code.textContent = "DEMO-311-1042";
+    textWrap.append(strong, "No complaint matched that ID. Try a saved C311 ID or sample ID (e.g., ", code, ").");
+    banner.append(textWrap);
+    resultPanel.append(banner);
     return;
   }
 
@@ -77,7 +87,9 @@ function renderRecord(record) {
   title.textContent = record.id + " · " + record.category;
   const sub = document.createElement("p");
   sub.className = "section-sub";
-  sub.textContent = "Submitted " + record.submittedAt + " · Clearly labeled frontend demo record";
+  sub.textContent = source === "api"
+    ? "Submitted " + record.submittedAt + " · Live SQLite record (Flask API)"
+    : "Submitted " + record.submittedAt + " · Clearly labeled frontend demo record";
   left.append(title, sub);
 
   const badges = document.createElement("div");
@@ -102,11 +114,12 @@ function renderRecord(record) {
   grid.className = "detail-grid";
   const fields = [
     ["Citizen Name", record.citizenName],
-    ["Borough", record.borough],
+    ["Zone / Area", record.borough],
     ["Location", record.location],
+    ["Department", record.department || record.agency || "General Administration"],
     ["Assigned Unit / Officer", record.assignedOfficer || record.agency || "Pending assignment"],
     ["GPS Coordinates", record.coords ? record.coords.lat + ", " + record.coords.lng : "Not supplied"],
-    ["Sample Verification Note", record.backendFlagNote],
+    ["Verification Note", record.adminNote || record.backendFlagNote],
   ];
 
   for (const [k, v] of fields) {
@@ -129,6 +142,14 @@ function renderRecord(record) {
   descBox.append(descLabel, descText);
 
   detailsCard.append(grid, descBox);
+
+  if (record.photoUrl) {
+    const img = document.createElement("img");
+    img.src = record.photoUrl;
+    img.alt = "Uploaded complaint photo for " + record.id;
+    img.className = "detail-photo";
+    detailsCard.append(img);
+  }
 
   const timelineCard = document.createElement("div");
   timelineCard.className = "case-card";
@@ -159,16 +180,22 @@ function renderQuickIds() {
 
 async function lookupAndRender(id) {
   if (!id) {
-    renderRecord(null);
+    renderRecord(null, "demo");
     return;
   }
   try {
-    const {record} = await trackComplaintById(id);
-    renderRecord(record);
+    const {record, source} = await trackComplaintById(id);
+    renderRecord(record, source);
   } catch (error) {
-    resultPanel.innerHTML =
-      "<div class=\"notice-banner is-warning\"><div><strong>Lookup Error:</strong> " +
-      (error.message || "Unable to fetch complaint status.") + "</div></div>";
+    resultPanel.replaceChildren();
+    const errBanner = document.createElement("div");
+    errBanner.className = "notice-banner is-warning";
+    const strong = document.createElement("strong");
+    strong.textContent = "Lookup Error: ";
+    const wrap = document.createElement("div");
+    wrap.append(strong, error.message || "Unable to fetch complaint status.");
+    errBanner.append(wrap);
+    resultPanel.append(errBanner);
   }
 }
 

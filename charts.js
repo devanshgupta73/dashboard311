@@ -1,20 +1,13 @@
 const NS = "http://www.w3.org/2000/svg";
 
-<<<<<<< HEAD
 function svgNode(tag, attrs = {}, label) {
   const node = document.createElementNS(NS, tag);
   for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
-=======
-function svgNode(tag, attrs, label) {
-  const node = document.createElementNS(NS, tag);
-  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
->>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
   if (label !== undefined) node.textContent = label;
   return node;
 }
 
 function empty(target, text) {
-<<<<<<< HEAD
   const box = document.createElement("div");
   box.className = "no-data";
   box.textContent = text;
@@ -102,7 +95,7 @@ export function verticalBoroughChart(target, items, options = {}) {
         "stroke-dasharray": t === 0 ? "" : "4 4",
       }),
       svgNode("text", {x: margin.left - 10, y: y + 4, "text-anchor": "end", "font-size": "11", fill: "#6b7f92"},
-        Math.round(niceMax * t).toLocaleString("en-US")),
+        Math.round(niceMax * t).toLocaleString("en-IN")),
     );
   });
 
@@ -199,7 +192,7 @@ export function horizontalCategoryChart(target, items, options = {}) {
         "stroke-dasharray": t === 0 ? "" : "4 4",
       }),
       svgNode("text", {x, y: height - 3, "text-anchor": "middle", "font-size": "9.5", fill: "#8297aa"},
-        t > 0 ? Math.round(niceMax * t).toLocaleString("en-US") : ""),
+        t > 0 ? Math.round(niceMax * t).toLocaleString("en-IN") : ""),
     );
   });
 
@@ -222,7 +215,7 @@ export function horizontalCategoryChart(target, items, options = {}) {
       "font-size": "11",
       "font-weight": "600",
       fill: "#334e68",
-    }, d.total.toLocaleString("en-US") + (d.unresolved > 0 ? ` (${d.unresolved} open)` : ""));
+    }, d.total.toLocaleString("en-IN") + (d.unresolved > 0 ? ` (${d.unresolved} open)` : ""));
 
     g.append(
       svgNode("rect", {x: margin.left, y: y - 4, width: innerW, height: rowH - 4, fill: "transparent"}),
@@ -252,7 +245,7 @@ export function horizontalCategoryChart(target, items, options = {}) {
         fill: isActive ? "#2f6bff" : "#d98a1a",
       }),
       valText,
-      svgNode("title", {}, `${d.category}: ${d.total.toLocaleString("en-US")} total, ${d.unresolved.toLocaleString("en-US")} unresolved`),
+      svgNode("title", {}, `${d.category}: ${d.total.toLocaleString("en-IN")} total, ${d.unresolved.toLocaleString("en-IN")} unresolved`),
     );
 
     if (onSelect) {
@@ -312,7 +305,7 @@ export function trendLineChart(target, points, options = {}) {
         "stroke-dasharray": t === 0 ? "" : "4 4",
       }),
       svgNode("text", {x: margin.left - 10, y: y + 4, "text-anchor": "end", "font-size": "11", fill: "#6b7f92"},
-        Math.round(niceMax * t).toLocaleString("en-US")),
+        Math.round(niceMax * t).toLocaleString("en-IN")),
     );
   });
 
@@ -333,7 +326,7 @@ export function trendLineChart(target, points, options = {}) {
       svgNode("circle", {cx: x, cy: yFor(d.unresolved), r: 4, fill: "#d98a1a", stroke: "#fff", "stroke-width": "1.5"}),
       svgNode("circle", {cx: x, cy: yFor(d.closed), r: 3.5, fill: "#1f9d6a", stroke: "#fff", "stroke-width": "1.5"}),
       svgNode("text", {x, y: margin.top + innerH + 20, "text-anchor": "middle", "font-size": "11", fill: "#5f7288"}, d.label),
-      svgNode("title", {}, `${d.label}: ${d.total.toLocaleString("en-US")} total · ${d.closed.toLocaleString("en-US")} closed · ${d.unresolved.toLocaleString("en-US")} unresolved`),
+      svgNode("title", {}, `${d.label}: ${d.total.toLocaleString("en-IN")} total · ${d.closed.toLocaleString("en-IN")} closed · ${d.unresolved.toLocaleString("en-IN")} unresolved`),
     );
     if (onSelect) g.addEventListener("click", () => onSelect(d.date));
     svg.append(g);
@@ -374,7 +367,7 @@ export function donutChart(target, segments, options = {}) {
   svg.append(svgNode("circle", {cx, cy, r: radius, fill: "none", stroke: "#edf2f7", "stroke-width": strokeW}));
 
   const centerVal = svgNode("text", {x: cx, y: cy - 3, "text-anchor": "middle", "font-size": "21", "font-weight": "700", fill: "#102a43"},
-    total.toLocaleString("en-US"));
+    total.toLocaleString("en-IN"));
   const centerSub = svgNode("text", {x: cx, y: cy + 15, "text-anchor": "middle", "font-size": "10", fill: "#6b7f92", "letter-spacing": "0.05em"},
     centerLabel.toUpperCase());
 
@@ -397,12 +390,12 @@ export function donutChart(target, segments, options = {}) {
     });
     const enter = () => {
       arc.setAttribute("stroke-width", String(strokeW + 4));
-      centerVal.textContent = seg.value.toLocaleString("en-US");
+      centerVal.textContent = seg.value.toLocaleString("en-IN");
       centerSub.textContent = seg.label.toUpperCase() + ` (${(fraction * 100).toFixed(1)}%)`;
     };
     const leave = () => {
       arc.setAttribute("stroke-width", String(strokeW));
-      centerVal.textContent = total.toLocaleString("en-US");
+      centerVal.textContent = total.toLocaleString("en-IN");
       centerSub.textContent = centerLabel.toUpperCase();
     };
     arc.addEventListener("mouseenter", enter);
@@ -425,7 +418,7 @@ export function donutChart(target, segments, options = {}) {
     btn.innerHTML =
       `<span style="width:10px;height:10px;border-radius:50%;background:${seg.color};flex-shrink:0;"></span>` +
       `<span style="flex:1;font-size:13px;color:var(--text-2);">${seg.label}</span>` +
-      `<span style="font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;">${seg.value.toLocaleString("en-US")}</span>` +
+      `<span style="font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;">${seg.value.toLocaleString("en-IN")}</span>` +
       `<span style="width:46px;text-align:right;font-size:11.5px;color:var(--text-3);font-variant-numeric:tabular-nums;">${(fraction * 100).toFixed(1)}%</span>`;
     btn.addEventListener("mouseenter", enter);
     btn.addEventListener("mouseleave", leave);
@@ -452,100 +445,3 @@ export function dayChart(target, entries, options = {}) {
   const mapped = entries.map(([date, total]) => ({date, label: date.slice(5), total, unresolved: 0, closed: total}));
   trendLineChart(target, mapped, options);
 }
-=======
-  const item = document.createElement("p");
-  item.className = "no-data";
-  item.textContent = text;
-  target.replaceChildren(item);
-}
-
-function countLabel(count) {
-  return count.toLocaleString("en-IN");
-}
-
-export function boroughChart(target, entries) {
-  if (!entries.length) {
-    empty(target, "No zones in this view.");
-    return;
-  }
-  const available = 205;
-  const rowHeight = 32;
-  const left = 195;
-  const top = 14;
-  const bottom = top + rowHeight * entries.length;
-  const min = 0;
-  const max = Math.max(min + 1, ...entries.map(([, count]) => count));
-  const chart = svgNode("svg", {
-    viewBox: "0 0 460 " + (bottom + 30),
-    role: "img",
-    "aria-label": entries.map(([name, count]) => name + ": " + count).join(", "),
-  });
-
-  for (let tick = 0; tick <= 4; tick++) {
-    const x = left + available * tick / 4;
-    chart.append(
-      svgNode("line", {x1: x, x2: x, y1: 0, y2: bottom, class: "guide"}),
-      svgNode("text", {x, y: bottom + 19, "text-anchor": "middle", class: "axis"},
-        countLabel(Math.round(min + (max - min) * tick / 4))),
-    );
-  }
-
-  entries.forEach(([name, count], index) => {
-    const y = top + index * rowHeight;
-    const width = available * (count - min) / (max - min);
-    const label = name.toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase());
-    const bar = svgNode("rect", {x: left, y, width, height: 20, rx: 2, class: "borough-bar"});
-    bar.append(svgNode("title", {}, label + ": " + countLabel(count)));
-    chart.append(
-      svgNode("text", {x: left - 10, y: y + 14, "text-anchor": "end", class: "axis"}, label),
-      bar,
-      svgNode("text", {x: left + width + 6, y: y + 14, class: "axis"}, countLabel(count)),
-    );
-  });
-  target.replaceChildren(chart);
-}
-
-export function dayChart(target, entries) {
-  if (!entries.length) {
-    empty(target, "No readable dates in this view.");
-    return;
-  }
-  const shown = entries.slice(-20);
-  const left = 48;
-  const top = 16;
-  const floor = 162;
-  const width = 386;
-  const max = Math.max(...shown.map(([, count]) => count));
-  const step = width / shown.length;
-  const chart = svgNode("svg", {
-    viewBox: "0 0 450 198",
-    role: "img",
-    "aria-label": shown.map(([day, count]) => day + ": " + count).join(", "),
-  });
-
-  for (let tick = 0; tick <= 3; tick++) {
-    const y = floor - (floor - top) * tick / 3;
-    chart.append(
-      svgNode("line", {x1: left, x2: left + width, y1: y, y2: y, class: "guide"}),
-      svgNode("text", {x: left - 8, y: y + 4, "text-anchor": "end", class: "axis"},
-        countLabel(Math.round(max * tick / 3))),
-    );
-  }
-
-  shown.forEach(([day, count], index) => {
-    const x = left + index * step + step / 2;
-    const barWidth = Math.min(step * .72, 46);
-    const height = (floor - top) * count / max;
-    const bar = svgNode("rect", {
-      x: x - barWidth / 2, y: floor - height, width: barWidth, height, rx: 2, class: "day-bar",
-    });
-    bar.append(svgNode("title", {}, day + ": " + countLabel(count)));
-    chart.append(bar);
-    if (index % Math.ceil(shown.length / 7) === 0) {
-      chart.append(svgNode("text", {x, y: floor + 20, "text-anchor": "middle", class: "axis"},
-        day.slice(5).replace("-", "/")));
-    }
-  });
-  target.replaceChildren(chart);
-}
->>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f

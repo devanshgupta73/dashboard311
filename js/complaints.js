@@ -382,10 +382,29 @@ form.addEventListener("submit", async event => {
     const banner = document.createElement("div");
     banner.className = "notice-banner is-success";
     const bannerText = document.createElement("div");
-    bannerText.innerHTML = source === "api"
-      ? "<strong>Complaint Submitted:</strong> Reference ID <span class=\"mono\">" + refId + "</span> has been saved via backend API."
-      : "<strong>Demo Submission Preview Created:</strong> Reference ID <span class=\"mono\">" + refId +
-        "</span>. This complaint is <strong>not permanently saved</strong> (connect <code>js/api.js</code> to persist).";
+    const bannerTitle = document.createElement("strong");
+    bannerTitle.textContent = source === "api" ? "Complaint Submitted: " : "Demo Submission Preview Created: ";
+    const refSpan = document.createElement("span");
+    refSpan.className = "mono";
+    refSpan.textContent = refId;
+    if (source === "api") {
+      bannerText.append(bannerTitle, "Reference ID ", refSpan, " has been saved via backend API.");
+    } else {
+      const notSaved = document.createElement("strong");
+      notSaved.textContent = "not permanently saved";
+      const apiCode = document.createElement("code");
+      apiCode.textContent = "js/api.js";
+      bannerText.append(
+        bannerTitle,
+        "Reference ID ",
+        refSpan,
+        ". This complaint is ",
+        notSaved,
+        " (connect ",
+        apiCode,
+        " to persist).",
+      );
+    }
     banner.append(bannerText);
 
     const summary = document.createElement("div");
@@ -443,6 +462,7 @@ form.addEventListener("reset", () => {
   clearAllErrors();
   clearPhoto();
   clearGpsBtn.click();
+  if (resultSection) resultSection.hidden = true;
   setTimeout(() => {
     updateCharCount();
     updateDepartmentPreview();

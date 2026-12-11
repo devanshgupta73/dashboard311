@@ -108,11 +108,23 @@ function initLogin() {
 
       statusBox.hidden = false;
       statusBox.className = "notice-banner is-success";
-      statusBox.innerHTML = source === "api"
-        ? "<div><strong>Signed In:</strong> Authenticated via backend API as <span class=\"mono\">" +
-          email.value.trim() + "</span>. <a href=\"profile.html\">Open Profile</a></div>"
-        : "<div><strong>Demo Login Successful:</strong> Signed in as <span class=\"mono\">" +
-          email.value.trim() + "</span> (session demo only). <a href=\"profile.html\">Open Profile</a></div>";
+      const wrap = document.createElement("div");
+      const strong = document.createElement("strong");
+      strong.textContent = source === "api" ? "Signed In: " : "Demo Login Successful: ";
+      const emailSpan = document.createElement("span");
+      emailSpan.className = "mono";
+      emailSpan.textContent = email.value.trim();
+      const link = document.createElement("a");
+      link.href = "profile.html";
+      link.textContent = "Open Profile";
+      wrap.append(
+        strong,
+        source === "api" ? "Authenticated via backend API as " : "Signed in as ",
+        emailSpan,
+        source === "api" ? ". " : " (session demo only). ",
+        link,
+      );
+      statusBox.replaceChildren(wrap);
     } catch (error) {
       statusBox.hidden = false;
       statusBox.className = "notice-banner is-warning";
@@ -330,10 +342,21 @@ function initOtp() {
 
       statusEl.hidden = false;
       statusEl.className = "notice-banner is-success";
-      statusEl.innerHTML = source === "api"
-        ? "<div><strong>Account Verified:</strong> OTP confirmed by backend API. <a href=\"profile.html\">Continue to User Profile</a></div>"
-        : "<div><strong>Verification Simulated:</strong> Demo code <span class=\"mono\">" + code +
-          "</span> accepted on frontend. <a href=\"profile.html\">Continue to User Profile</a></div>";
+      const wrap = document.createElement("div");
+      const strong = document.createElement("strong");
+      strong.textContent = source === "api" ? "Account Verified: " : "Verification Simulated: ";
+      const link = document.createElement("a");
+      link.href = "profile.html";
+      link.textContent = "Continue to User Profile";
+      if (source === "api") {
+        wrap.append(strong, "OTP confirmed by backend API. ", link);
+      } else {
+        const codeSpan = document.createElement("span");
+        codeSpan.className = "mono";
+        codeSpan.textContent = code;
+        wrap.append(strong, "Demo code ", codeSpan, " accepted on frontend. ", link);
+      }
+      statusEl.replaceChildren(wrap);
     } catch (error) {
       setError(null, "err-otp", error.message || "Invalid or expired OTP code.");
     }
@@ -431,7 +454,9 @@ function initProfile() {
     editName.value = current.name;
     editEmail.value = current.email;
     editMobile.value = current.mobile;
-    editBorough.value = current.borough;
+    if ([...editBorough.options].some(o => o.value === current.borough)) {
+      editBorough.value = current.borough;
+    }
     editForm.hidden = false;
   });
 
@@ -469,10 +494,17 @@ function initProfile() {
     setAuthToken("");
     const current = getDemoUser();
     saveDemoUser({...current, signedIn: false});
+    renderUser();
     statusBanner.hidden = false;
     statusBanner.className = "notice-banner is-warning";
-    statusBanner.innerHTML =
-      "<div><strong>Signed Out:</strong> Session cleared locally. <a href=\"login.html\">Sign in again</a></div>";
+    const wrap = document.createElement("div");
+    const strong = document.createElement("strong");
+    strong.textContent = "Signed Out: ";
+    const link = document.createElement("a");
+    link.href = "login.html";
+    link.textContent = "Sign in again";
+    wrap.append(strong, "Session cleared locally. ", link);
+    statusBanner.replaceChildren(wrap);
   });
 
   if (!user.signedIn) {

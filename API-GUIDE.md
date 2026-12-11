@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # City 311 Dashboard + Indore Civic Backend Integration Guide
 
 This project combines the redesigned **City 311 Operations Dashboard** (Dark/Light AppShell UI, `index.html`, `pages/*.html`) with the **Flask + SQLite backend** (`app.py`).
@@ -51,29 +50,3 @@ If you run only a static web server (`npx serve .` or `python -m http.server 800
 
 - **Authentication & OTP (`login.html`, `signup.html`, `verify-otp.html`, `profile.html`)**: Currently frontend-only (`API_CONFIG.enableAuthApi = false` in `js/api.js`). No real OTP SMS/email is sent and no passwords are verified server-side.
 - **Sample Analytics Dataset (`data/requests.csv`)**: Uses the 8,000-row August 2026 NYC 311 sample extract mapped deterministically to Indore Municipal's 22 zones and civic departments for demonstration. Real municipal feeds can replace `data/requests.csv` or connect via `/api/requests`.
-=======
-# City 311 API quick guide
-
-## Start
-
-```powershell
-python -m pip install -r requirements.txt
-python app.py
-```
-
-Keep the terminal open. Visit `http://127.0.0.1:5000/api/health` to confirm the server is running.
-
-## Test with PowerShell
-
-```powershell
-Invoke-RestMethod http://127.0.0.1:5000/api/health
-Invoke-RestMethod http://127.0.0.1:5000/api/departments
-Invoke-RestMethod http://127.0.0.1:5000/api/complaints
-```
-
-The browser module now sends new complaints to `POST /api/complaints`, loads records from `GET /api/complaints`, updates admin status through `PATCH /api/complaints/<id>`, and tracks a complaint through `GET /api/complaints/<id>`.
-
-## Important
-
-The OTP remains simulated and the government authority connection is not live. Add real email/SMS provider credentials only through server-side environment variables, never in browser JavaScript. Protect admin routes with authentication before using real citizen information.
->>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f

@@ -29,13 +29,26 @@ function updateCounts() {
   rejectedEl.textContent = String(queue.filter(i => i.verificationStatus === "Rejected After Verification").length);
 }
 
+const AGENCY_TO_DEPARTMENT = {
+  DOT: "Public Works Department",
+  DSNY: "Sanitation Department",
+  NYPD: "Local Police / Traffic",
+  DPR: "Parks & Forestry Department",
+  DEP: "Water Supply & Drainage Department",
+};
+
+function adminDeptFor(item) {
+  const raw = item.department || item.agency || "General Administration";
+  return AGENCY_TO_DEPARTMENT[raw] || raw;
+}
+
 function visibleItems() {
   const filter = filterSelect.value;
   const dept = deptFilterSelect ? deptFilterSelect.value : "";
   const q = searchInput.value.trim().toLowerCase();
   return queue.filter(item => {
     if (filter && item.verificationStatus !== filter) return false;
-    const itemDept = item.department || item.agency || "";
+    const itemDept = adminDeptFor(item);
     if (dept && itemDept !== dept) return false;
     if (q) {
       const text = (item.id + " " + item.category + " " + item.borough + " " + itemDept + " " + item.citizenName).toLowerCase();
@@ -70,21 +83,23 @@ function renderDetail(item) {
 
   detailPanel.append(head);
 
+  const appendNotice = (label, noteText) => {
+    const box = document.createElement("div");
+    box.className = "notice-banner is-warning";
+    const wrap = document.createElement("div");
+    const strong = document.createElement("strong");
+    strong.textContent = label + " ";
+    wrap.append(strong, noteText || "");
+    box.append(wrap);
+    detailPanel.append(box);
+  };
+
   if (item.verificationStatus === "Possible Duplicate") {
-    const warn = document.createElement("div");
-    warn.className = "notice-banner is-warning";
-    warn.innerHTML = "<div><strong>Possible Duplicate Warning:</strong> " + item.backendFlagNote + "</div>";
-    detailPanel.append(warn);
+    appendNotice("Possible Duplicate Warning:", item.backendFlagNote);
   } else if (item.verificationStatus === "Suspicious – Admin Review") {
-    const warn = document.createElement("div");
-    warn.className = "notice-banner is-warning";
-    warn.innerHTML = "<div><strong>Suspicious – Admin Review:</strong> " + item.backendFlagNote + "</div>";
-    detailPanel.append(warn);
+    appendNotice("Suspicious – Admin Review:", item.backendFlagNote);
   } else if (item.verificationStatus === "Rejected After Verification") {
-    const rej = document.createElement("div");
-    rej.className = "notice-banner is-warning";
-    rej.innerHTML = "<div><strong>Rejected After Verification:</strong> " + item.backendFlagNote + "</div>";
-    detailPanel.append(rej);
+    appendNotice("Rejected After Verification:", item.backendFlagNote);
   }
 
   const grid = document.createElement("div");
@@ -93,7 +108,7 @@ function renderDetail(item) {
     ["Citizen", item.citizenName],
     ["Zone / Area", item.borough],
     ["Location", item.location],
-    ["Department", item.department || item.agency || "General Administration"],
+    ["Department", adminDeptFor(item)],
     ["Workflow Status", item.status],
     ["Assigned Officer", item.assignedOfficer || "Unassigned"],
     ["Submitted", item.submittedAt],

@@ -1,6 +1,5 @@
 import {readRequests} from "./csv.js";
-<<<<<<< HEAD
-import {fetchDashboardRequests, isApiLive, reverseGeocodeGps} from "./js/api.js";
+import {API_CONFIG, fetchDashboardRequests, isApiLive, reverseGeocodeGps} from "./js/api.js";
 import {
   INDORE_ZONE_COORDS,
   PROBLEM_THEMES,
@@ -72,47 +71,20 @@ function statusBadgeClass(statusNorm) {
   return "badge-unspecified";
 }
 
-=======
-import {byBorough, daily, distinct, meanElapsed, prepare} from "./counts.js";
-import {boroughChart, dayChart} from "./charts.js";
-
-const byId = id => document.getElementById(id);
-const numbers = new Intl.NumberFormat("en-IN");
-const pageSize = 12;
-const borough = byId("borough");
-const problem = byId("problem");
-const upload = byId("upload");
-let requests = [];
-let currentPage = 0;
-let loadVersion = 0;
-let sortField = "createdStamp";
-let sortDirection = -1;
-const sortButtons = [...document.querySelectorAll("[data-sort]")];
-
->>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
 function compareRows(left, right) {
   const a = left[sortField];
   const b = right[sortField];
   if (a === b) return left.id.localeCompare(right.id);
-<<<<<<< HEAD
   if (a === null || a === undefined || a === "") return 1;
   if (b === null || b === undefined || b === "") return -1;
   const step = typeof a === "number" ? a - b : String(a).localeCompare(String(b));
-=======
-  if (a === null || a === "") return 1;
-  if (b === null || b === "") return -1;
-  const step = typeof a === "number" ? a - b : a.localeCompare(b);
->>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
   return step * sortDirection;
 }
 
 function updateSortLabels() {
   for (const button of sortButtons) {
     const header = button.closest("th");
-<<<<<<< HEAD
     if (!header) continue;
-=======
->>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
     if (button.dataset.sort === sortField) {
       header.setAttribute("aria-sort", sortDirection === 1 ? "ascending" : "descending");
     } else {
@@ -124,25 +96,16 @@ function updateSortLabels() {
 for (const button of sortButtons) {
   button.addEventListener("click", () => {
     const field = button.dataset.sort;
-<<<<<<< HEAD
     if (field === sortField) sortDirection *= -1;
     else {
       sortField = field;
       sortDirection = field === "createdStamp" || field === "openAgeDays" ? -1 : 1;
-=======
-    if (field === sortField) {
-      sortDirection *= -1;
-    } else {
-      sortField = field;
-      sortDirection = 1;
->>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
     }
     updateSortLabels();
     newView();
   });
 }
 
-<<<<<<< HEAD
 function selectOptions(select, values, placeholder, formatFn = v => v) {
   select.replaceChildren(new Option(placeholder, ""));
   for (const value of values) select.add(new Option(formatFn(value), value));
@@ -245,19 +208,42 @@ function renderInsights(visible) {
     ...insights.map(item => {
       const card = document.createElement("article");
       card.className = "insight-card";
-      card.innerHTML =
-        `<div>` +
-        `<div class="insight-top">` +
-        `<span class="priority-badge priority-${item.level}">${labels[item.level]}</span>` +
-        `<span class="metric-pill">${item.metric}</span>` +
-        `</div>` +
-        `<h3 class="insight-title" style="margin-top:12px;">${item.title}</h3>` +
-        `<p class="insight-detail" style="margin-top:6px;">${item.detail}</p>` +
-        `</div>` +
-        `<div class="insight-action">` +
-        `<p class="insight-action-label">Suggested action</p>` +
-        `<p class="insight-action-text">${item.action}</p>` +
-        `</div>`;
+
+      const topBlock = document.createElement("div");
+      const topRow = document.createElement("div");
+      topRow.className = "insight-top";
+
+      const prio = document.createElement("span");
+      prio.className = "priority-badge priority-" + item.level;
+      prio.textContent = labels[item.level] || "Monitor";
+
+      const metric = document.createElement("span");
+      metric.className = "metric-pill";
+      metric.textContent = item.metric;
+      topRow.append(prio, metric);
+
+      const title = document.createElement("h3");
+      title.className = "insight-title";
+      title.style.marginTop = "12px";
+      title.textContent = item.title;
+
+      const detail = document.createElement("p");
+      detail.className = "insight-detail";
+      detail.style.marginTop = "6px";
+      detail.textContent = item.detail;
+      topBlock.append(topRow, title, detail);
+
+      const actionWrap = document.createElement("div");
+      actionWrap.className = "insight-action";
+      const actionLabel = document.createElement("p");
+      actionLabel.className = "insight-action-label";
+      actionLabel.textContent = "Suggested action";
+      const actionText = document.createElement("p");
+      actionText.className = "insight-action-text";
+      actionText.textContent = item.action;
+      actionWrap.append(actionLabel, actionText);
+
+      card.append(topBlock, actionWrap);
       return card;
     }),
   );
@@ -363,7 +349,7 @@ function openDetailsModal(request) {
     const s = document.createElement("span");
     s.textContent = "Zone GPS centroid";
     const a = document.createElement("a");
-    a.href = `https://maps.google.com/?q=${request.lat},${request.lng}`;
+    a.href = `https://www.google.com/maps?q=${request.lat},${request.lng}`;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     a.style.cssText = "color:var(--blue-2);font-weight:600;text-decoration:none;margin-top:4px;display:inline-block;";
@@ -374,13 +360,14 @@ function openDetailsModal(request) {
 
   const analystNote = document.createElement("div");
   analystNote.className = "detail-item";
-  analystNote.innerHTML =
-    `<span>Analyst note</span>` +
-    `<strong style="font-weight:400;line-height:1.55;margin-top:6px;">` +
-    (request.isUnresolvedStatus
-      ? `This request is still ${request.status.toLowerCase()}. ${Number.isFinite(request.openAgeDays) ? `It has been open for ${request.openAgeDays.toFixed(1)} days relative to the dataset snapshot.` : ""} Review for assignment or follow-up based on borough workload.`
-      : `This request is closed. ${request.elapsed !== null ? `Resolution time: ${hoursText(request.elapsed)}.` : "Closed date is recorded."}`) +
-    `</strong>`;
+  const noteLabel = document.createElement("span");
+  noteLabel.textContent = "Analyst note";
+  const noteStrong = document.createElement("strong");
+  noteStrong.style.cssText = "font-weight:400;line-height:1.55;margin-top:6px;";
+  noteStrong.textContent = request.isUnresolvedStatus
+    ? `This request is still ${(request.status || "open").toLowerCase()}. ${Number.isFinite(request.openAgeDays) ? `It has been open for ${request.openAgeDays.toFixed(1)} days relative to the dataset snapshot.` : ""} Review for assignment or follow-up based on zone workload.`
+    : `This request is closed. ${request.elapsed !== null ? `Resolution time: ${hoursText(request.elapsed)}.` : "Closed date is recorded."}`;
+  analystNote.append(noteLabel, noteStrong);
 
   body.replaceChildren(grid, analystNote);
   modal.hidden = false;
@@ -440,7 +427,7 @@ function requestRow(request) {
   const gpsTd = document.createElement("td");
   if (Number.isFinite(request.lat) && Number.isFinite(request.lng)) {
     const link = document.createElement("a");
-    link.href = `https://maps.google.com/?q=${request.lat},${request.lng}`;
+    link.href = `https://www.google.com/maps?q=${request.lat},${request.lng}`;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.className = "mono";
@@ -455,41 +442,6 @@ function requestRow(request) {
   tr.addEventListener("click", () => openDetailsModal(request));
   tr.append(idTd, createdTd, boroTd, catTd, agencyTd, statusTd, ageTd, closedTd, gpsTd);
   return tr;
-=======
-function selectOptions(select, values, placeholder) {
-  select.replaceChildren(new Option(placeholder, ""));
-  for (const value of values) select.add(new Option(value, value));
-}
-
-function hoursText(hours) {
-  return Number.isFinite(hours) ? hours.toFixed(1) + " h" : "Open";
-}
-
-function requestRow(request) {
-  const row = document.createElement("tr");
-  const cells = [
-    request.id, request.created, request.problem, request.borough, request.agency,
-    request.status, hoursText(request.elapsed),
-  ];
-  for (const value of cells) {
-    const cell = document.createElement("td");
-    cell.textContent = value || "—";
-    row.append(cell);
-  }
-  const mapCell = document.createElement("td");
-  if (Number.isFinite(request.lat) && Number.isFinite(request.lng)) {
-    const link = document.createElement("a");
-    link.href = `https://www.google.com/maps?q=${request.lat},${request.lng}`;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = `${request.lat.toFixed(4)}, ${request.lng.toFixed(4)}`;
-    mapCell.append(link);
-  } else {
-    mapCell.textContent = "—";
-  }
-  row.append(mapCell);
-  return row;
->>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
 }
 
 function showTable(visible) {
@@ -497,7 +449,6 @@ function showTable(visible) {
   currentPage = Math.max(0, Math.min(currentPage, pages - 1));
   const first = currentPage * pageSize;
   const rows = [...visible].sort(compareRows).slice(first, first + pageSize).map(requestRow);
-<<<<<<< HEAD
 
   if (!rows.length) {
     const tr = document.createElement("tr");
@@ -672,44 +623,6 @@ function applyRows(rawRows, title) {
 
 function showFile(text, title) {
   applyRows(readRequests(text), title);
-=======
-  if (!rows.length) {
-    const row = document.createElement("tr");
-    const cell = document.createElement("td");
-    cell.colSpan = 8;
-    cell.className = "no-data";
-    cell.textContent = "No requests to show.";
-    row.append(cell);
-    rows.push(row);
-  }
-  byId("requests").replaceChildren(...rows);
-  byId("page-label").textContent = visible.length
-    ? (first + 1) + "–" + Math.min(visible.length, first + pageSize) + " of " + numbers.format(visible.length)
-    : "0 requests";
-  byId("prev").disabled = currentPage === 0;
-  byId("next").disabled = currentPage === pages - 1;
-}
-
-function render() {
-  const visible = requests.filter(row => (!borough.value || row.borough === borough.value) &&
-    (!problem.value || row.problem === problem.value));
-  byId("count").textContent = numbers.format(visible.length);
-  byId("elapsed").textContent = hoursText(meanElapsed(visible));
-  boroughChart(byId("borough-chart"), byBorough(visible));
-  dayChart(byId("day-chart"), daily(visible));
-  showTable(visible);
-}
-
-function showFile(text, title) {
-  requests = prepare(readRequests(text));
-
-  currentPage = 0;
-  selectOptions(borough, distinct(requests, "borough"), "All zones / areas");
-  selectOptions(problem, distinct(requests, "problem"), "All problems");
-  byId("source-name").textContent = title;
-  byId("status").textContent = numbers.format(requests.length) + " requests loaded";
-  render();
->>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
 }
 
 function newView() {
@@ -722,7 +635,6 @@ byId("filters").addEventListener("reset", event => {
   event.preventDefault();
   borough.value = "";
   problem.value = "";
-<<<<<<< HEAD
   if (searchInput) searchInput.value = "";
   if (statusFilter) statusFilter.value = "";
   if (dateFilter) dateFilter.value = "";
@@ -775,15 +687,6 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape" && byId("detail-modal") && !byId("detail-modal").hidden) closeDetailsModal();
 });
 
-=======
-  newView();
-});
-borough.addEventListener("change", newView);
-problem.addEventListener("change", newView);
-byId("prev").addEventListener("click", () => { currentPage--; render(); });
-byId("next").addEventListener("click", () => { currentPage++; render(); });
-
->>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
 upload.addEventListener("change", async () => {
   const file = upload.files[0];
   if (!file) return;
@@ -797,9 +700,8 @@ upload.addEventListener("change", async () => {
   }
 });
 
-<<<<<<< HEAD
 async function openSample() {
-  if (isApiLive()) {
+  if (API_CONFIG.enableRequestsApi && isApiLive()) {
     try {
       const result = await fetchDashboardRequests();
       if (!loadVersion && Array.isArray(result.rows)) {
@@ -817,48 +719,11 @@ async function openSample() {
     if (!response.ok) throw new Error("Could not open the sample CSV.");
     const text = await response.text();
     if (!loadVersion) showFile(text, "Indore 311 · 22 Zones (Extract)");
-=======
-const gpsBtn = byId("gps-btn");
-if (gpsBtn) {
-  gpsBtn.addEventListener("click", () => {
-    if (!navigator.geolocation) {
-      byId("status").textContent = "Browser GPS supported nahi hai.";
-      return;
-    }
-    byId("status").textContent = "Live GPS location fetch ho rahi hai…";
-    navigator.geolocation.getCurrentPosition(
-      async pos => {
-        const {latitude, longitude} = pos.coords;
-        try {
-          const res = await fetch(`/api/gps/reverse?lat=${latitude}&lng=${longitude}`);
-          if (!res.ok) throw new Error("API unavailable");
-          const data = await res.json();
-          byId("status").textContent = `GPS Detected: ${data.area} (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`;
-        } catch {
-          byId("status").textContent = `GPS Coordinates: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
-        }
-      },
-      err => {
-        byId("status").textContent = "GPS permission denied: " + err.message;
-      },
-      {enableHighAccuracy: true, timeout: 8000}
-    );
-  });
-}
-
-async function openSample() {
-  try {
-    const response = await fetch("./requests.csv");
-    if (!response.ok) throw new Error("Could not open the sample CSV.");
-    const text = await response.text();
-    if (!loadVersion) showFile(text, "Indore Municipal 311 · Civic Request Sample");
->>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f
   } catch (error) {
     if (!loadVersion) byId("status").textContent = error.message + " Use Open CSV to choose a file.";
   }
 }
 
-<<<<<<< HEAD
 function findNearestIndoreZone(lat, lng) {
   let bestZone = null;
   let bestDist = Infinity;
@@ -888,22 +753,30 @@ if (gpsBtn) {
       async pos => {
         const lat = Number(pos.coords.latitude);
         const lng = Number(pos.coords.longitude);
-        let detectedArea = findNearestIndoreZone(lat, lng) || "";
+        const nearestZone = findNearestIndoreZone(lat, lng) || "";
+        let detectedLocality = "";
         try {
           const geo = await reverseGeocodeGps(lat, lng);
-          if (geo?.area) detectedArea = geo.area;
+          if (geo?.area && geo.area !== "GPS Pin" && geo.area !== "City Area" && geo.area !== "Indore GPS Pin") {
+            detectedLocality = geo.area;
+          }
         } catch {
           // Local zone lookup already resolved
         }
-        const matchedOption = [...borough.options].find(opt => opt.value === detectedArea);
+        const optionsList = [...borough.options];
+        const matchedOption =
+          (detectedLocality && optionsList.find(opt => opt.value.toLowerCase().includes(detectedLocality.toLowerCase()))) ||
+          optionsList.find(opt => opt.value === nearestZone);
+
         if (matchedOption) {
           borough.value = matchedOption.value;
           newView();
           if (statusEl) {
-            statusEl.textContent = `GPS matched ${formatBoroughName(matchedOption.value)} (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+            const areaTag = detectedLocality ? `${detectedLocality} → ` : "";
+            statusEl.textContent = `GPS matched ${areaTag}${formatBoroughName(matchedOption.value)} (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
           }
         } else if (statusEl) {
-          statusEl.textContent = `GPS: ${lat.toFixed(4)}, ${lng.toFixed(4)} · Nearest: ${detectedArea || "Indore"}`;
+          statusEl.textContent = `GPS: ${lat.toFixed(4)}, ${lng.toFixed(4)} · Nearest: ${detectedLocality || nearestZone || "Indore"}`;
         }
         gpsBtn.disabled = false;
         if (labelEl) labelEl.textContent = "Detect My GPS";
@@ -924,7 +797,3 @@ if (gpsBtn) {
 
 render();
 openSample();
-=======
-render();
-openSample();
->>>>>>> fea9a6b3999b3a9ca1842637b35ce396b8349d5f

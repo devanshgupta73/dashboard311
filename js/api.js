@@ -218,6 +218,31 @@ export function normalizeComplaintRecord(raw) {
       })
     : "Recent");
 
+  const status = raw.status || "Pending";
+  const adminNote = raw.adminNote || raw.backendFlagNote || "";
+  const fieldNotes = Array.isArray(raw.fieldNotes) ? raw.fieldNotes : [];
+  const rawTimeline = Array.isArray(raw.timeline) && raw.timeline.length
+    ? raw.timeline
+    : [{step: "Pending", date: submittedAt, note: "Stored in SQLite via Flask API."}];
+
+  let timeline = [...rawTimeline];
+  if (status === "Rejected" && timeline.length < 2) {
+    timeline.push({step: "Rejected", date: "Updated", note: adminNote || "Rejected After Verification."});
+  } else if ((status === "In Progress" || status === "Resolved") && timeline.length < 2) {
+    timeline.push({
+      step: "In Progress",
+      date: "Updated",
+      note: raw.assignedOfficer ? `Assigned to ${raw.assignedOfficer}.` : "Verification & field unit dispatch.",
+    });
+  }
+  if (status === "Resolved" && timeline.length < 3) {
+    timeline.push({
+      step: "Resolved",
+      date: "Updated",
+      note: fieldNotes[0] || adminNote || "Resolution confirmed by assigned unit.",
+    });
+  }
+
   return {
     id: String(raw.id || ""),
     citizenName: raw.citizenName || raw.reporter || raw.fullName || "Citizen",
@@ -229,21 +254,19 @@ export function normalizeComplaintRecord(raw) {
     createdAt: Number(raw.createdAt) || Date.now(),
     submittedAt,
     description: raw.description || "",
-    status: raw.status || "Pending",
-    verificationStatus: raw.verificationStatus || (raw.status === "Rejected" ? "Rejected After Verification" : "Verified"),
+    status,
+    verificationStatus: raw.verificationStatus || (status === "Rejected" ? "Rejected After Verification" : "Verified"),
     backendFlagNote: raw.backendFlagNote || raw.adminNote || "Stored in SQLite via Flask API.",
-    adminNote: raw.adminNote || raw.backendFlagNote || "",
+    adminNote,
     assignedOfficer: raw.assignedOfficer || "",
-    officerStatus: raw.officerStatus || (raw.status === "Pending" ? "Assigned" : raw.status),
+    officerStatus: raw.officerStatus || (status === "Pending" ? "Assigned" : status),
     department: raw.department || raw.agency || "General Administration",
     agency: raw.agency || raw.department || "General Administration",
     flags: Array.isArray(raw.flags) ? raw.flags : [],
     duplicateIds: Array.isArray(raw.duplicateIds) ? raw.duplicateIds : [],
     photoUrl: raw.photoUrl || raw.photo || "",
-    fieldNotes: Array.isArray(raw.fieldNotes) ? raw.fieldNotes : [],
-    timeline: Array.isArray(raw.timeline) ? raw.timeline : [
-      {step: "Pending", date: submittedAt, note: "Stored in SQLite via Flask API."},
-    ],
+    fieldNotes,
+    timeline,
   };
 }
 
@@ -464,15 +487,20 @@ export async function fetchAdminQueue() {
 export async function verifyAdminComplaint(id, {decision, note = ""}) {
   await ensureBackendDetected();
   if (isApiLive() && !String(id).startsWith("DEMO-")) {
-    const nextStatus = decision === "Rejected After Verification" ? "Rejected" : "Pending";
+    const isRejected = decision === "Rejected After Verification";
+    const body = {
+      verificationStatus: decision,
+      status: isRejected ? "Rejected" : "Pending",
+      adminNote: note || decision,
+      backendFlagNote: note || decision,
+    };
+    if (isRejected) {
+      body.assignedOfficer = "";
+      body.officerStatus = "Rejected";
+    }
     const data = await apiRequest(API_CONFIG.endpoints.adminVerify(id), {
       method: "PATCH",
-      body: {
-        verificationStatus: decision,
-        status: nextStatus,
-        adminNote: note || decision,
-        backendFlagNote: note || decision,
-      },
+      body,
     });
     return {source: "api", record: normalizeComplaintRecord(data?.record || data)};
   }
@@ -525,14 +553,15 @@ export async function updateOfficerCaseStatus(id, {status, note = "", fieldNotes
   await ensureBackendDetected();
   if (isApiLive() && !String(id).startsWith("DEMO-")) {
     const mappedStatus = status === "Accepted" ? "In Progress" : status;
+    const body = {
+      officerStatus: status,
+      status: mappedStatus,
+      fieldNotes,
+    };
+    if (note) body.adminNote = note;
     const data = await apiRequest(API_CONFIG.endpoints.officerUpdateStatus(id), {
       method: "PATCH",
-      body: {
-        officerStatus: status,
-        status: mappedStatus,
-        adminNote: note || `Officer updated status to ${status}`,
-        fieldNotes,
-      },
+      body,
     });
     return {source: "api", record: normalizeComplaintRecord(data?.record || data)};
   }
