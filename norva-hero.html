@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NORVA — The New Standard in Staffing</title>
+  <style>
+    /* Self-hosted Inter Tight variable latin woff2 hook + clean system fallback */
+    @font-face {
+      font-family: "Inter Tight";
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+      src: local("Inter Tight"), url("./fonts/inter-tight-latin.woff2") format("woff2");
+    }
+
+    :root {
+      --u: clamp(0.72px, min(calc(100vw / 1440), calc(100vh / 960)), 1.5px);
+      --night: #0f1626;
+      --ink: #f4f6fa;
+      --ink-72: rgba(244, 246, 250, 0.72);
+      --ink-46: rgba(244, 246, 250, 0.46);
+      --pill-grey: #2a3245;
+      --lime: #c6ff2e;
+      --cyan: #3fd8ff;
+      --hairline: rgba(255, 255, 255, 0.22);
+      --font-sans: "Inter Tight", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    @media (max-width: 760px) {
+      :root {
+        --u: 1px;
+      }
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--night);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    a,
+    button {
+      font: inherit;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Loader */
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--night);
+      display: grid;
+      place-items: center;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    .loader.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-stage {
+      position: relative;
+      width: calc(160 * var(--u));
+      height: calc(160 * var(--u));
+      display: grid;
+      place-items: center;
+    }
+
+    .loader-orbits {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .loader-mark {
+      width: calc(54 * var(--u));
+      height: calc(54 * var(--u));
+      animation: norva-spin 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
+
+    @keyframes norva-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Fixed Navigation */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(58 * var(--u));
+      padding-inline: calc(28 * var(--u));
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    .nav > * {
+      pointer-events: auto;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: calc(28 * var(--u));
+    }
+
+    .nav-link {
+      font-size: calc(11.5 * var(--u));
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.055em;
+      color: var(--ink-72);
+      transition: color 0.18s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--ink);
+    }
+
+    .wordmark {
+      font-size: calc(19 * var(--u));
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+      justify-self: center;
+      line-height: 1;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: calc(10 * var(--u));
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: calc(40 * var(--u));
+      padding-inline: calc(20 * var(--u));
+      border-radius: 999px;
+      font-size: calc(11.5 * var(--u));
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.055em;
+      border: 0;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.18s ease, background-color 0.18s ease;
+    }
+
+    .pill:hover {
+      transform: translateY(-1px);
+    }
+
+    .pill-apply {
+      background: var(--pill-grey);
+      color: var(--ink);
+    }
+
+    .pill-request {
+      background: var(--lime);
+      color: var(--night);
+    }
+
+    /* Scroll Track & Sticky Video Scene */
+    .track {
+      position: relative;
+      height: 420vh;
+      width: 100%;
+    }
+
+    .scene {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      background: var(--night);
+    }
+
+    .scene-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .scene-shade {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(to bottom, rgba(15, 22, 38, 0.55) 0%, rgba(15, 22, 38, 0) 34%),
+        linear-gradient(to top, rgba(15, 22, 38, 0.50) 0%, rgba(15, 22, 38, 0) 30%);
+    }
+
+    /* Hero Copy (Perspective Stage) */
+    .hero-stage {
+      position: fixed;
+      top: calc(92 * var(--u));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(calc(920 * var(--u)), calc(100vw - 36px));
+      perspective: calc(900 * var(--u));
+      text-align: center;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .hero-copy {
+      transform-origin: 50% 100%;
+      will-change: transform, opacity;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: calc(84 * var(--u));
+      font-weight: 600;
+      line-height: 0.96;
+      letter-spacing: -0.045em;
+      color: var(--ink);
+    }
+
+    .hero-sub {
+      margin: calc(22 * var(--u)) auto 0;
+      font-size: calc(18 * var(--u));
+      font-weight: 400;
+      line-height: 1.42;
+      color: var(--ink-72);
+    }
+
+    /* Scroll Cue */
+    .scroll-cue {
+      position: fixed;
+      left: 50%;
+      bottom: calc(36 * var(--u));
+      transform: translateX(-50%);
+      z-index: 20;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: calc(8 * var(--u));
+      will-change: opacity;
+    }
+
+    .scroll-cue-label {
+      font-size: calc(11 * var(--u));
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-72);
+      white-space: nowrap;
+    }
+
+    .scroll-cue-line {
+      width: 100%;
+      height: 1px;
+      background: var(--hairline);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scroll-cue-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--ink);
+      transform-origin: left center;
+      transform: scaleX(1);
+    }
+
+    /* Four-Step Process List */
+    .process {
+      position: fixed;
+      left: calc(28 * var(--u));
+      bottom: calc(36 * var(--u));
+      width: calc(430 * var(--u));
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      gap: calc(10 * var(--u));
+      opacity: 0;
+      transform: translateY(40px);
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .process-row {
+      display: flex;
+      flex-direction: column;
+      gap: calc(8 * var(--u));
+    }
+
+    .process-head {
+      display: flex;
+      align-items: center;
+      gap: calc(14 * var(--u));
+    }
+
+    .process-num {
+      width: calc(36 * var(--u));
+      height: calc(36 * var(--u));
+      border-radius: calc(7 * var(--u));
+      display: grid;
+      place-items: center;
+      font-size: calc(11.5 * var(--u));
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--ink-72);
+      border: 1px solid transparent;
+      flex: none;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .process-title {
+      font-size: calc(12.5 * var(--u));
+      font-weight: 500;
+      color: var(--ink-72);
+      line-height: 1.25;
+      transition: font-size 0.35s ease, color 0.35s ease, font-weight 0.35s ease;
+    }
+
+    .process-row.is-active .process-num {
+      background: var(--ink);
+      color: var(--night);
+    }
+
+    .process-row.is-active .process-title {
+      font-size: calc(18 * var(--u));
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .process-body-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.45s ease;
+    }
+
+    .process-row.is-active .process-body-wrap {
+      grid-template-rows: 1fr;
+    }
+
+    .process-body-inner {
+      overflow: hidden;
+    }
+
+    .process-body {
+      margin-left: calc(18 * var(--u));
+      padding-left: calc(32 * var(--u));
+      border-left: 1px solid var(--hairline);
+      font-size: calc(14 * var(--u));
+      font-weight: 400;
+      line-height: 1.48;
+      color: var(--ink-72);
+    }
+
+    /* Mobile <= 760px */
+    @media (max-width: 760px) {
+      .nav {
+        padding-inline: 18px;
+        grid-template-columns: auto 1fr;
+      }
+
+      .nav-left {
+        display: none;
+      }
+
+      .wordmark {
+        justify-self: start;
+      }
+
+      .pill {
+        height: 34px;
+        padding-inline: 14px;
+        font-size: 11px;
+      }
+
+      .hero-stage {
+        top: 96px;
+        width: calc(100vw - 36px);
+      }
+
+      .hero-title {
+        font-size: clamp(38px, 11vw, 48px);
+      }
+
+      .hero-sub {
+        font-size: 15px;
+        max-width: 34ch;
+        margin-top: 16px;
+      }
+
+      .br-desktop {
+        display: none;
+      }
+
+      .scroll-cue {
+        bottom: 24px;
+      }
+
+      .process {
+        left: 18px;
+        right: 18px;
+        width: auto;
+        bottom: 22px;
+      }
+
+      .process-body {
+        margin-left: 18px;
+        padding-left: 22px;
+        font-size: 13.5px;
+      }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .loader,
+      .loader-mark,
+      .nav-link,
+      .pill,
+      .process-num,
+      .process-title,
+      .process-body-wrap {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Loader -->
+  <div class="loader" id="loader" role="status" aria-label="Loading NORVA night city scene">
+    <div class="loader-stage">
+      <svg class="loader-orbits" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+        <ellipse cx="80" cy="80" rx="74" ry="34" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="2 5"/>
+        <circle cx="80" cy="80" r="54" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="2 5"/>
+      </svg>
+      <svg class="loader-mark" viewBox="0 0 54 54" fill="none" aria-hidden="true">
+        <!-- Six cyan squares in a ring -->
+        <rect x="24" y="4" width="6" height="6" rx="1" fill="#3fd8ff"/>
+        <rect x="40.5" y="13.5" width="6" height="6" rx="1" fill="#3fd8ff"/>
+        <rect x="40.5" y="34.5" width="6" height="6" rx="1" fill="#3fd8ff"/>
+        <rect x="24" y="44" width="6" height="6" rx="1" fill="#3fd8ff"/>
+        <rect x="7.5" y="34.5" width="6" height="6" rx="1" fill="#3fd8ff"/>
+        <rect x="7.5" y="13.5" width="6" height="6" rx="1" fill="#3fd8ff"/>
+        <!-- Lime chevron -->
+        <path d="M21 22 L27 28 L33 22" stroke="#c6ff2e" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Fixed Header Navigation -->
+  <header class="nav">
+    <nav class="nav-left" aria-label="Primary sections">
+      <a class="nav-link" href="#industries">OUR INDUSTRIES</a>
+      <a class="nav-link" href="#mission">OUR MISSION</a>
+    </nav>
+    <a class="wordmark" href="#top">NORVA</a>
+    <div class="nav-right">
+      <a class="pill pill-apply" href="#apply">APPLY</a>
+      <a class="pill pill-request" href="#request-crews">REQUEST CREWS</a>
+    </div>
+  </header>
+
+  <!-- Scroll-Driven Track -->
+  <main id="top">
+    <div class="track" id="track">
+      <div class="scene">
+        <video
+          id="city-video"
+          class="scene-video"
+          muted
+          playsinline
+          preload="auto"
+          poster="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/33150b94-09f7-47da-a7c9-3ae76c2dd7eb.jpg"
+        ></video>
+        <div class="scene-shade" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <!-- Fixed Perspective Hero Copy -->
+    <section class="hero-stage" aria-label="NORVA Hero">
+      <div class="hero-copy" id="hero-copy">
+        <h1 class="hero-title">The New Standard<br>in Staffing</h1>
+        <p class="hero-sub">
+          AI driven speed. Expert curation.<br class="br-desktop">
+          We mobilize verified crews to protect your schedule and<br class="br-desktop">
+          your bottom line in high-consequence environments.
+        </p>
+      </div>
+    </section>
+
+    <!-- Scroll Cue -->
+    <div class="scroll-cue" id="scroll-cue" aria-hidden="true">
+      <span class="scroll-cue-label">SCROLL TO DISCOVER OUR PROCESS</span>
+      <span class="scroll-cue-line">
+        <span class="scroll-cue-fill" id="scroll-cue-fill"></span>
+      </span>
+    </div>
+
+    <!-- Four-Step Process List -->
+    <section class="process" id="process" aria-label="Mobilization process">
+      <article class="process-row is-active" data-step="0">
+        <div class="process-head">
+          <span class="process-num">01</span>
+          <h2 class="process-title">Activation, simplified</h2>
+        </div>
+        <div class="process-body-wrap">
+          <div class="process-body-inner">
+            <p class="process-body">
+              One call starts mobilization. Craft, headcount and start date go straight to our vetted crews. No hand-offs. No escalations. Just boots on site within minutes.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="process-row" data-step="1">
+        <div class="process-head">
+          <span class="process-num">02</span>
+          <h2 class="process-title">Cleared to count</h2>
+        </div>
+        <div class="process-body-wrap">
+          <div class="process-body-inner">
+            <p class="process-body">
+              Every worker is screened before dispatch: compliance, background, certifications and fitness for duty, so the whole crew clears the gate on day one.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="process-row" data-step="2">
+        <div class="process-head">
+          <span class="process-num">03</span>
+          <h2 class="process-title">Proven field match</h2>
+        </div>
+      </article>
+
+      <article class="process-row" data-step="3">
+        <div class="process-head">
+          <span class="process-num">04</span>
+          <h2 class="process-title">Seamless arrival</h2>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const DESKTOP_CLIP = "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/65fdef53-5686-4659-8761-52d61bf1a4f7.mp4";
+      const MOBILE_CLIP = "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/9a30e5e9-9f03-4755-9bc1-7bcf1510aab3.mp4";
+
+      const loader = document.getElementById("loader");
+      const track = document.getElementById("track");
+      const video = document.getElementById("city-video");
+      const heroCopy = document.getElementById("hero-copy");
+      const scrollCue = document.getElementById("scroll-cue");
+      const scrollCueFill = document.getElementById("scroll-cue-fill");
+      const processEl = document.getElementById("process");
+      const stepRows = [...processEl.querySelectorAll(".process-row")];
+
+      const params = new URLSearchParams(window.location.search);
+      const isRecorder = params.get("rec") === "1";
+      const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const mobileClipQuery = window.matchMedia("(max-width: 900px)");
+
+      const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+      const easeInOutQuad = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+      let currentClipTime = 0;
+      let targetClipTime = 0;
+      let activeStep = -1;
+
+      function setClipSource() {
+        const nextSrc = mobileClipQuery.matches ? MOBILE_CLIP : DESKTOP_CLIP;
+        if (video.getAttribute("src") !== nextSrc) {
+          video.setAttribute("src", nextSrc);
+          video.load();
+        }
+      }
+
+      setClipSource();
+      mobileClipQuery.addEventListener("change", setClipSource);
+
+      function dismissLoader() {
+        loader.classList.add("is-done");
+      }
+
+      if (isRecorder) {
+        loader.remove();
+      } else {
+        const fallbackTimer = setTimeout(dismissLoader, 3500);
+        video.addEventListener("loadeddata", () => {
+          clearTimeout(fallbackTimer);
+          setTimeout(dismissLoader, 350);
+        }, {once: true});
+      }
+
+      function computeProgress() {
+        const rect = track.getBoundingClientRect();
+        const trackTop = rect.top + window.scrollY;
+        const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
+        return clamp((window.scrollY - trackTop) / maxScroll, 0, 1);
+      }
+
+      function updateUI(p) {
+        // Headline block: h = easeInOutQuad(p / 0.38)
+        const h = easeInOutQuad(clamp(p / 0.38, 0, 1));
+        const yVh = -34 * h;
+        const rxDeg = 62 * h;
+        const sc = 1 - 0.12 * h;
+        heroCopy.style.transform = `translateY(${yVh}vh) rotateX(${rxDeg}deg) scale(${sc})`;
+
+        const heroOpacity = p <= 0.10 ? 1 : p >= 0.24 ? 0 : 1 - (p - 0.10) / 0.14;
+        heroCopy.style.opacity = heroOpacity.toFixed(4);
+
+        // Scroll cue: underline drains over first 10%, fades out between 0.04 and 0.12
+        const drain = clamp(1 - p / 0.10, 0, 1);
+        scrollCueFill.style.transform = `scaleX(${drain})`;
+        const cueOpacity = p <= 0.04 ? 1 : p >= 0.12 ? 0 : 1 - (p - 0.04) / 0.08;
+        scrollCue.style.opacity = cueOpacity.toFixed(4);
+
+        // Process list: rises 40px and fades in between p 0.08 and 0.24
+        const procProgress = clamp((p - 0.08) / 0.16, 0, 1);
+        processEl.style.opacity = procProgress.toFixed(4);
+        processEl.style.transform = `translateY(${(1 - procProgress) * 40}px)`;
+        processEl.style.pointerEvents = procProgress > 0.5 ? "auto" : "none";
+
+        const nextStep = p < 0.62 ? 0 : 1;
+        if (nextStep !== activeStep) {
+          activeStep = nextStep;
+          stepRows.forEach((row, index) => {
+            row.classList.toggle("is-active", index === activeStep);
+          });
+        }
+      }
+
+      function getDuration() {
+        return Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 5.04;
+      }
+
+      function syncVideoToTime(time) {
+        if (video.readyState >= 1 && !video.seeking && Math.abs(video.currentTime - time) > 1 / 60) {
+          video.currentTime = time;
+        }
+      }
+
+      video.addEventListener("loadedmetadata", () => {
+        syncVideoToTime(targetClipTime);
+      });
+
+      video.addEventListener("seeked", () => {
+        if (Math.abs(video.currentTime - targetClipTime) > 1 / 60) {
+          syncVideoToTime(targetClipTime);
+        }
+      });
+
+      function tick() {
+        const p = computeProgress();
+        const maxClip = Math.max(0, getDuration() - 1 / 48);
+        targetClipTime = p * maxClip;
+
+        if (reducedMotionQuery.matches || isRecorder) {
+          currentClipTime = targetClipTime;
+        } else {
+          currentClipTime += (targetClipTime - currentClipTime) * 0.2;
+        }
+
+        syncVideoToTime(currentClipTime);
+        updateUI(p);
+
+        if (!isRecorder) {
+          requestAnimationFrame(tick);
+        }
+      }
+
+      function recProgressAt(t) {
+        // Hold 0.55s -> linear glide 5.04s -> hold to 6.5s
+        if (t <= 0.55) return 0;
+        if (t >= 5.59) return 1;
+        return (t - 0.55) / 5.04;
+      }
+
+      window.__recTime = function (vid, t) {
+        const p = clamp(recProgressAt(t), 0, 1);
+        const rect = track.getBoundingClientRect();
+        const trackTop = rect.top + window.scrollY;
+        const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
+        window.scrollTo(0, trackTop + p * maxScroll);
+        const maxClip = Math.max(0, getDuration() - 1 / 48);
+        targetClipTime = p * maxClip;
+        currentClipTime = targetClipTime;
+        if (vid && vid.readyState >= 1 && !vid.seeking && Math.abs(vid.currentTime - targetClipTime) > 1 / 60) {
+          vid.currentTime = targetClipTime;
+        }
+        updateUI(p);
+        return targetClipTime;
+      };
+
+      if (isRecorder) {
+        // Drive 6.5s Web Animation timeline
+        const proxy = document.createElement("div");
+        const anim = proxy.animate([{opacity: 0}, {opacity: 1}], {duration: 6500, fill: "forwards"});
+        function recLoop() {
+          const t = (anim.currentTime || 0) / 1000;
+          window.__recTime(video, t);
+          if (anim.playState === "running") {
+            requestAnimationFrame(recLoop);
+          }
+        }
+        requestAnimationFrame(recLoop);
+      } else {
+        updateUI(computeProgress());
+        requestAnimationFrame(tick);
+      }
+    })();
+  </script>
+</body>
+</html>
