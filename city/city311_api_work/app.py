@@ -1,27 +1,65 @@
 from flask import Flask, jsonify, request, send_from_directory
 from pathlib import Path
-import json, sqlite3, time
+import json
+import os
+import shutil
+import sqlite3
+import tempfile
+import time
 
-BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / 'city311.db'
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BUNDLED_DB_PATH = os.path.join(BASE_DIR, 'city311.db')
+TMP_DB_PATH = os.path.join(tempfile.gettempdir(), 'city311_api_work.db')
+CREATE_TABLE_SQL = '''CREATE TABLE IF NOT EXISTS complaints (
+    id TEXT PRIMARY KEY,
+    payload TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+)'''
+
+
+def resolve_db_path():
+    # Vercel's deployment bundle (/var/task) is read-only; only /tmp is writable.
+    on_serverless = bool(os.environ.get('VERCEL') or os.environ.get('AWS_LAMBDA_FUNCTION_NAME'))
+    if not on_serverless and os.access(BASE_DIR, os.W_OK):
+        return BUNDLED_DB_PATH
+    if os.path.isfile(BUNDLED_DB_PATH) and not os.path.exists(TMP_DB_PATH):
+        try:
+            shutil.copy2(BUNDLED_DB_PATH, TMP_DB_PATH)
+        except OSError:
+            pass
+    return TMP_DB_PATH
+
+
+DB_PATH = resolve_db_path()
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 8 * 1024 * 1024
 
 
 def connect_db():
-    conn = sqlite3.connect(DB_PATH)
+    global DB_PATH
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        conn.execute(CREATE_TABLE_SQL)
+    except sqlite3.OperationalError:
+        DB_PATH = TMP_DB_PATH
+        if os.path.isfile(BUNDLED_DB_PATH) and not os.path.exists(TMP_DB_PATH):
+            try:
+                shutil.copy2(BUNDLED_DB_PATH, TMP_DB_PATH)
+            except OSError:
+                pass
+        conn = sqlite3.connect(DB_PATH)
+        conn.execute(CREATE_TABLE_SQL)
     conn.row_factory = sqlite3.Row
     return conn
 
 
 def init_db():
-    with connect_db() as conn:
-        conn.execute('''CREATE TABLE IF NOT EXISTS complaints (
-            id TEXT PRIMARY KEY,
-            payload TEXT NOT NULL,
-            created_at INTEGER NOT NULL,
-            updated_at INTEGER NOT NULL
-        )''')
+    try:
+        with connect_db() as conn:
+            conn.execute(CREATE_TABLE_SQL)
+    except sqlite3.OperationalError:
+        pass
 
 
 def row_to_payload(row):
@@ -36,10 +74,12 @@ def home():
 @app.get('/<path:filename>')
 def static_files(filename):
     # Do not expose the SQLite database or environment/config files.
-    if filename.endswith(('.db', '.env')) or filename.startswith('.'):
+    parts = Path(filename).parts
+    if filename.endswith(('.db', '.sqlite3', '.env', '.py')) or any(part.startswith('.') for part in parts):
         return jsonify({'error': 'Not found'}), 404
-    target = BASE_DIR / filename
-    if not target.is_file():
+    base_real = os.path.realpath(BASE_DIR)
+    target = os.path.realpath(os.path.join(base_real, filename))
+    if not (target == base_real or target.startswith(base_real + os.sep)) or not os.path.isfile(target):
         return jsonify({'error': 'Not found'}), 404
     return send_from_directory(BASE_DIR, filename)
 
